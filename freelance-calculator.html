@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freelance Quote Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      background: #f4f4f5;
+      color: #1a1a1a;
+      min-height: 100vh;
+    }
+
+    /* ───── Navbar ───── */
+    nav {
+      background: #fff;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+    .brand-icon {
+      width: 36px; height: 36px;
+      background: #1d2939;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: 18px; line-height: 1;
+    }
+    .brand-text { line-height: 1.2; }
+    .brand-text strong { display: block; font-size: 15px; font-weight: 700; }
+    .brand-text span { font-size: 11px; color: #6b7280; }
+
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+
+    .btn-outline {
+      display: flex; align-items: center; gap: 6px;
+      border: 1.5px solid #e5232a;
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 13px; font-weight: 500;
+      color: #e5232a;
+      background: transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background .15s;
+    }
+    .btn-outline:hover { background: #fff1f1; }
+    .btn-home { background: #e5232a; color: #fff; border-color: #e5232a; }
+    .btn-home:hover { background: #c81e24; }
+
+    .line-btn {
+      width: 36px; height: 36px;
+      background: #06c755;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none;
+      transition: opacity .15s;
+    }
+    .line-btn:hover { opacity: .85; }
+    .line-btn svg { width: 20px; height: 20px; fill: #fff; }
+
+    /* ───── Hero ───── */
+    .hero {
+      text-align: center;
+      padding: 40px 16px 24px;
+    }
+    .hero-icon {
+      width: 64px; height: 64px;
+      background: #e5232a;
+      border-radius: 18px;
+      display: inline-flex; align-items: center; justify-content: center;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 16px rgba(229,35,42,.25);
+    }
+    .hero-icon svg { width: 32px; height: 32px; fill: #fff; }
+    .hero h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+    .hero p { font-size: 14px; color: #6b7280; }
+    .hero p a { color: #e5232a; }
+
+    /* ───── Main grid ───── */
+    .main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 16px 60px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* ───── Card ───── */
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.07);
+    }
+
+    .card-title {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 16px; font-weight: 600;
+      margin-bottom: 24px;
+    }
+    .card-title svg { width: 18px; height: 18px; color: #e5232a; }
+
+    .field { margin-bottom: 20px; }
+    .field label {
+      display: block;
+      font-size: 13px; font-weight: 500;
+      color: #374151;
+      margin-bottom: 8px;
+    }
+
+    .input-wrap {
+      display: flex; align-items: center;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 0 14px;
+      height: 46px;
+      background: #fff;
+      transition: border-color .15s;
+    }
+    .input-wrap:focus-within { border-color: #e5232a; }
+    .input-prefix { font-size: 14px; color: #9ca3af; margin-right: 8px; }
+    .input-wrap input {
+      flex: 1; border: none; outline: none;
+      font-size: 15px; font-family: inherit;
+      color: #1a1a1a;
+      background: transparent;
+    }
+
+    select {
+      width: 100%;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 0 14px;
+      height: 46px;
+      font-size: 14px; font-family: inherit;
+      color: #1a1a1a;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%236b7280'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z'/%3E%3C/svg%3E") no-repeat right 12px center / 18px;
+      appearance: none; cursor: pointer;
+      transition: border-color .15s;
+    }
+    select:focus { outline: none; border-color: #e5232a; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .chip {
+      border: 1.5px solid #e5e7eb;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 13px; font-weight: 500;
+      cursor: pointer; background: #fff;
+      color: #374151;
+      transition: all .15s;
+    }
+    .chip:hover { border-color: #e5232a; color: #e5232a; }
+    .chip.active { background: #e5232a; border-color: #e5232a; color: #fff; }
+
+    /* ───── Result card (red) ───── */
+    .result-card {
+      background: linear-gradient(135deg, #e5232a 0%, #c0191e 60%, #991215 100%);
+      border-radius: 16px;
+      padding: 28px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .result-card::before {
+      content: '';
+      position: absolute;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.07);
+      top: -60px; right: -40px;
+    }
+    .result-card::after {
+      content: '';
+      position: absolute;
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.05);
+      bottom: -20px; right: 60px;
+    }
+    .result-label { font-size: 13px; opacity: .85; margin-bottom: 6px; }
+    .result-total { font-size: 42px; font-weight: 700; letter-spacing: -1px; margin-bottom: 20px; }
+    .result-sub {
+      display: flex; gap: 32px;
+      border-top: 1px solid rgba(255,255,255,.2);
+      padding-top: 16px;
+    }
+    .result-sub-item strong { display: block; font-size: 11px; opacity: .75; margin-bottom: 4px; }
+    .result-sub-item span { font-size: 18px; font-weight: 600; }
+
+    /* ───── Detail card ───── */
+    .detail-title {
+      font-size: 15px; font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .detail-table { width: 100%; border-collapse: collapse; }
+    .detail-table th {
+      text-align: left; font-size: 12px; font-weight: 500;
+      color: #9ca3af; padding: 8px 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    .detail-table th:last-child { text-align: right; }
+    .detail-table td {
+      padding: 12px 0;
+      font-size: 14px;
+      border-bottom: 1px solid #f3f4f6;
+      color: #374151;
+    }
+    .detail-table td:last-child { text-align: right; font-weight: 500; }
+    .detail-table tr:last-child td { border-bottom: none; }
+    .text-red { color: #e5232a !important; }
+    .text-green { color: #059669 !important; }
+
+    /* ───── Support banner ───── */
+    .support {
+      text-align: center;
+      margin-top: 32px;
+      padding: 0 16px;
+    }
+    .support a {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #fff;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 999px;
+      padding: 10px 28px;
+      font-size: 14px; font-weight: 500;
+      color: #1a1a1a;
+      text-decoration: none;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+      transition: box-shadow .15s;
+    }
+    .support a:hover { box-shadow: 0 4px 12px rgba(0,0,0,.1); }
+    .support p { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+
+    /* ───── Footer ───── */
+    footer {
+      text-align: center;
+      padding: 24px 16px;
+      font-size: 12px; color: #9ca3af;
+      line-height: 1.8;
+    }
+    footer a { color: #6b7280; }
+
+    @media (max-width: 640px) {
+      .main { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 22px; }
+      nav { padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav>
+  <a class="brand" href="#">
+    <div class="brand-icon">M</div>
+    <div class="brand-text">
+      <strong>MoneySpace</strong>
+      <span>ให้การคำนวณเป็นเรื่องง่าย</span>
+    </div>
+  </a>
+  <div class="nav-actions">
+    <a class="btn-outline btn-home" href="#">
+      <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+      กลับสู่หน้าหลัก
+    </a>
+    <a class="btn-outline" href="#">
+      <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5 4a3 3 0 00-3 3v6a3 3 0 003 3h10a3 3 0 003-3V7a3 3 0 00-3-3H5zm-1 9v-1h5v2H5a1 1 0 01-1-1zm7 1h4a1 1 0 001-1v-1h-5v2zm0-4h6V8h-6v2zM9 8H4v2h5V8z" clip-rule="evenodd"/></svg>
+      คำนวณอื่น ๆ
+    </a>
+    <a class="line-btn" href="#">
+      <svg viewBox="0 0 24 24"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
+    </a>
+  </div>
+</nav>
+
+<!-- ── Hero ── -->
+<header class="hero">
+  <div class="hero-icon">
+    <svg viewBox="0 0 24 24"><path d="M9 7H6a2 2 0 00-2 2v9a2 2 0 002 2h9a2 2 0 002-2v-3M17 3h4v4M11 13L21 3"/></svg>
+  </div>
+  <h1>Freelance (UX/UI) Quote Calculator</h1>
+  <p>ให้ทุกการคำนวณเป็นเรื่องง่าย ด้วย <a href="#">moneyspace.co</a></p>
+</header>
+
+<!-- ── Main ── -->
+<main class="main">
+
+  <!-- Left: Settings -->
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+      ตั้งค่าการคำนวณ
+    </div>
+
+    <!-- Base Salary -->
+    <div class="field">
+      <label for="salary">เงินเดือนฐาน (Base Salary)</label>
+      <div class="input-wrap">
+        <span class="input-prefix">฿</span>
+        <input id="salary" type="text" placeholder="กรอกเงินเดือน เช่น 30,000" value="30,000" />
+      </div>
+    </div>
+
+    <!-- Days per month -->
+    <div class="field">
+      <label for="days-month">หารด้วยจำนวนวัน (Days/Month)</label>
+      <select id="days-month">
+        <option value="30" selected>30 วัน (รวมวันหยุด)</option>
+        <option value="22">22 วัน (เฉพาะวันทำการ)</option>
+        <option value="20">20 วัน (เน้นพักผ่อน)</option>
+      </select>
+    </div>
+
+    <!-- Multiplier -->
+    <div class="field">
+      <label for="multiplier">ตัวคูณเรทงาน (Multiplier)</label>
+      <div class="input-wrap">
+        <span class="input-prefix">x</span>
+        <input id="multiplier" type="text" placeholder="ระบุตัวคูณ" value="1" />
+      </div>
+      <div class="chips" id="multiplier-chips">
+        <button class="chip active" data-val="1">x1.00</button>
+        <button class="chip" data-val="1.25">x1.25</button>
+        <button class="chip" data-val="1.5">x1.50</button>
+        <button class="chip" data-val="1.75">x1.75</button>
+        <button class="chip" data-val="2">x2.00</button>
+      </div>
+    </div>
+
+    <!-- Est. Days -->
+    <div class="field">
+      <label for="est-days">จำนวนวันทำงาน (Est. Days)</label>
+      <div class="input-wrap">
+        <svg style="width:16px;height:16px;color:#9ca3af;margin-right:8px;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        <input id="est-days" type="text" placeholder="เช่น 10" value="10" />
+      </div>
+    </div>
+
+    <!-- Buffer -->
+    <div class="field" style="margin-bottom:0">
+      <label for="buffer">เผื่อแก้ (Buffer %)</label>
+      <div class="input-wrap">
+        <span class="input-prefix">%</span>
+        <input id="buffer" type="text" placeholder="ระบุเปอร์เซ็นต์" value="10" />
+      </div>
+      <div class="chips" id="buffer-chips">
+        <button class="chip" data-val="0">0%</button>
+        <button class="chip active" data-val="10">10%</button>
+        <button class="chip" data-val="20">20%</button>
+        <button class="chip" data-val="30">30%</button>
+        <button class="chip" data-val="40">40%</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Results -->
+  <div>
+    <!-- Net Total card -->
+    <div class="result-card">
+      <div class="result-label">ราคาสุทธิที่ควรเสนอ (Net Total)</div>
+      <div class="result-total" id="net-total">฿11,000</div>
+      <div class="result-sub">
+        <div class="result-sub-item">
+          <strong>เรทต่อวัน (Man-day)</strong>
+          <span id="manday-rate">฿1,000</span>
+        </div>
+        <div class="result-sub-item">
+          <strong>ค่าแรงพื้นฐาน (Base)</strong>
+          <span id="base-pay">฿10,000</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detail card -->
+    <div class="card">
+      <div class="detail-title">รายละเอียดการคำนวณ</div>
+      <table class="detail-table">
+        <thead>
+          <tr>
+            <th>รายการ</th>
+            <th>จำนวน</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td id="label-daily">ค่าตัวเฉลี่ยต่อวัน (Salary / 30)</td>
+            <td id="val-daily">฿1,000</td>
+          </tr>
+          <tr>
+            <td id="label-adjusted">ค่าตัวที่ปรับปรุงแล้ว (x1.00)</td>
+            <td class="text-red" id="val-adjusted">฿1,000</td>
+          </tr>
+          <tr>
+            <td id="label-base">ค่าแรงตามระยะเวลา (10 วัน)</td>
+            <td id="val-base">฿10,000</td>
+          </tr>
+          <tr>
+            <td id="label-buffer">ค่าเผื่อแก้ไข (10%)</td>
+            <td class="text-green" id="val-buffer">+฿1,000</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<!-- ── Support ── -->
+<div class="support">
+  <a href="#">
+    กด ❤️ เพื่อเป็นกำลังใจให้เรา
+  </a>
+  <p>และให้ระบบยังคง "ใช้งานฟรี" ได้ต่อไป : )</p>
+</div>
+
+<!-- ── Footer ── -->
+<footer>
+  <p>© 2024 Freelance Quote Engine • ปรับปรุงระบบกรอกตัวเลขและการจัดการค่าว่าง</p>
+  <p>Power by <a href="#">UXUI STUDIO</a></p>
+</footer>
+
+<script>
+  const fmt = n => '฿' + Math.round(n).toLocaleString('th-TH');
+
+  function getNum(id) {
+    return parseFloat(document.getElementById(id).value.replace(/,/g, '')) || 0;
+  }
+
+  function calculate() {
+    const salary   = getNum('salary');
+    const divDays  = parseInt(document.getElementById('days-month').value) || 30;
+    const multi    = parseFloat(document.getElementById('multiplier').value) || 1;
+    const estDays  = getNum('est-days');
+    const bufPct   = getNum('buffer');
+
+    const dailyRate   = salary / divDays;
+    const adjustedRate = dailyRate * multi;
+    const basePay     = adjustedRate * estDays;
+    const bufferAmt   = basePay * (bufPct / 100);
+    const netTotal    = basePay + bufferAmt;
+
+    document.getElementById('net-total').textContent    = fmt(netTotal);
+    document.getElementById('manday-rate').textContent  = fmt(adjustedRate);
+    document.getElementById('base-pay').textContent     = fmt(basePay);
+
+    document.getElementById('label-daily').textContent    = `ค่าตัวเฉลี่ยต่อวัน (Salary / ${divDays})`;
+    document.getElementById('val-daily').textContent      = fmt(dailyRate);
+    document.getElementById('label-adjusted').textContent = `ค่าตัวที่ปรับปรุงแล้ว (x${multi % 1 === 0 ? multi + '.00' : multi})`;
+    document.getElementById('val-adjusted').textContent   = fmt(adjustedRate);
+    document.getElementById('label-base').textContent     = `ค่าแรงตามระยะเวลา (${estDays} วัน)`;
+    document.getElementById('val-base').textContent       = fmt(basePay);
+    document.getElementById('label-buffer').textContent   = `ค่าเผื่อแก้ไข (${bufPct}%)`;
+    document.getElementById('val-buffer').textContent     = (bufferAmt >= 0 ? '+' : '') + fmt(bufferAmt);
+  }
+
+  // Chip handlers
+  function setupChips(groupId, inputId) {
+    const group = document.getElementById(groupId);
+    const input = document.getElementById(inputId);
+    group.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        group.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        input.value = btn.dataset.val;
+        calculate();
+      });
+    });
+    // Deactivate chips on manual input
+    input.addEventListener('input', () => {
+      group.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+      const val = parseFloat(input.value.replace(/,/g, ''));
+      group.querySelectorAll('.chip').forEach(b => {
+        if (parseFloat(b.dataset.val) === val) b.classList.add('active');
+      });
+      calculate();
+    });
+  }
+
+  setupChips('multiplier-chips', 'multiplier');
+  setupChips('buffer-chips', 'buffer');
+
+  // Other inputs
+  ['salary', 'days-month', 'est-days'].forEach(id => {
+    document.getElementById(id).addEventListener('input', calculate);
+    document.getElementById(id).addEventListener('change', calculate);
+  });
+
+  // Format salary on blur
+  document.getElementById('salary').addEventListener('blur', function() {
+    const v = parseFloat(this.value.replace(/,/g, ''));
+    if (!isNaN(v)) this.value = v.toLocaleString('th-TH');
+    calculate();
+  });
+
+  calculate();
+</script>
+</body>
+</html>
